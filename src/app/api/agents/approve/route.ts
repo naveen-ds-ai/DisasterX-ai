@@ -11,7 +11,7 @@ export async function POST(req: NextRequest) {
   try {
     const user = await requireAuth(req);
     verifyCsrf(req, user);
-    enforceRateLimit(req, "hitl-approve", 20, 60_000);
+    await enforceRateLimit(req, "hitl-approve", 20, 60_000);
 
     const body = await req.json();
     const parsed = hitlDecisionSchema.parse(body);

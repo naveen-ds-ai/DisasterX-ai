@@ -18,7 +18,7 @@ import { StatusBadge } from "@/components/ui/StatusBadge";
 
 interface HealthPayload {
   status: string;
-  database: { connected: boolean };
+  database: { connected: boolean; engine: string };
   ffmpeg: { available: boolean; version: string | null };
   inferenceMode: string;
   secretStorage: string;
@@ -37,8 +37,8 @@ export default function HomePage() {
   const capabilities = [
     {
       icon: Satellite,
-      title: "Multi-Source Satellite Ingestion",
-      desc: "Sentinel-1 SAR, Sentinel-2 optical, ISRO Bhuvan (configured access), open STAC search, and GeoTIFF spatial parsing.",
+      title: "Satellite Imagery Assessment",
+      desc: "Search public STAC catalogs, inspect satellite metadata, upload GeoTIFF imagery, and compare available scenes. Credentialed Sentinel/Bhuvan acquisition is not enabled.",
       href: "/satellite",
     },
     {
@@ -140,7 +140,9 @@ export default function HomePage() {
         <GlassCard className="p-4">
           <div className="font-mono text-[11px] uppercase text-slate-400">Database Engine</div>
           <div className="mt-1 flex items-center justify-between">
-            <span className="text-lg font-bold text-white">SQLite (Indexed)</span>
+            <span className="text-lg font-bold text-white">
+              {health?.database.engine || "Checking"}
+            </span>
             <StatusBadge
               label={health?.database.connected ? "Healthy" : "Checking"}
               tone={health?.database.connected ? "emerald" : "slate"}

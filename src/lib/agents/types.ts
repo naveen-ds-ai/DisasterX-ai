@@ -20,18 +20,6 @@ export type AgentStepStatus =
   | "rejected"
   | "error";
 
-export interface AgentRunRecord {
-  id: string;
-  jobId: string;
-  agentName: AgentName;
-  stepOrder: number;
-  status: AgentStepStatus;
-  output: Record<string, unknown>;
-  errorMessage: string | null;
-  startedAt: string;
-  completedAt: string | null;
-}
-
 export interface PriorityLocation {
   rank: number;
   label: string;

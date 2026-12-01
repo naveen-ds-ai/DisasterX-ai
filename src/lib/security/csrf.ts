@@ -9,19 +9,19 @@ export function verifyCsrf(req: NextRequest, user?: SessionUser | null): void {
     return;
   }
 
-  // Same-origin header verification when Origin is provided
   const origin = req.headers.get("origin");
   const host = req.headers.get("host");
-  if (origin && host) {
-    try {
-      const originHost = new URL(origin).host;
-      if (originHost !== host) {
-        throw new AppError("Cross-origin request blocked by CSRF policy.", 403, "CSRF_ORIGIN_MISMATCH");
-      }
-    } catch (e) {
-      if (e instanceof AppError) throw e;
-      throw new AppError("Invalid Origin header.", 403, "CSRF_INVALID_ORIGIN");
+  if (!origin || !host) {
+    throw new AppError("Origin verification headers are required.", 403, "CSRF_ORIGIN_MISSING");
+  }
+  try {
+    const originHost = new URL(origin).host;
+    if (originHost !== host) {
+      throw new AppError("Cross-origin request blocked by CSRF policy.", 403, "CSRF_ORIGIN_MISMATCH");
     }
+  } catch (e) {
+    if (e instanceof AppError) throw e;
+    throw new AppError("Invalid Origin header.", 403, "CSRF_INVALID_ORIGIN");
   }
 
   // For authenticated state-changing requests, verify double-submit CSRF token

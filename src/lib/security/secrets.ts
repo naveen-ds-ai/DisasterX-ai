@@ -10,11 +10,14 @@ let warnedMissingSecret = false;
 
 export function getMasterKeyBytes(): Buffer {
   const raw = process.env.DISASTERX_SESSION_SECRET;
-  if (!raw || raw.length < 16) {
+  if (!raw || Buffer.byteLength(raw, "utf8") < 32) {
+    if (process.env.NODE_ENV === "production") {
+      throw new Error("DISASTERX_SESSION_SECRET must be configured with at least 32 bytes in production.");
+    }
     if (!warnedMissingSecret && process.env.NODE_ENV !== "test") {
       warnedMissingSecret = true;
       console.warn(
-        "[DisasterX Security] DISASTERX_SESSION_SECRET is not set (or <16 chars). Using ephemeral key for this process."
+        "[DisasterX Security] DISASTERX_SESSION_SECRET must contain at least 32 bytes. Using an ephemeral development key."
       );
     }
     return crypto.createHash("sha256").update(EPHEMERAL_FALLBACK).digest();
@@ -64,12 +67,9 @@ export function maskSecretPresence(value: string | null | undefined): {
 }
 
 export function getSecretSourceInfo(): {
-  backend: "gcp-secret-manager" | "environment-and-encrypted-store";
-  gcpProjectId: string | null;
+  backend: "environment-and-encrypted-store";
 } {
-  const gcpEnabled = process.env.GCP_SECRET_MANAGER_ENABLED === "true";
   return {
-    backend: gcpEnabled ? "gcp-secret-manager" : "environment-and-encrypted-store",
-    gcpProjectId: gcpEnabled ? process.env.GCP_PROJECT_ID || null : null,
+    backend: "environment-and-encrypted-store",
   };
 }

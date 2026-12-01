@@ -19,16 +19,6 @@ export const TICKET_STATUSES = [
   "CLOSED",
 ] as const;
 
-export const DETECTION_CLASSES = [
-  "People",
-  "Vehicles",
-  "Buildings",
-  "Roads",
-  "Flooded regions",
-  "Damaged structures",
-  "Blocked roads",
-] as const;
-
 export const loginSchema = z.object({
   email: z.string().trim().email("Enter a valid email address.").max(160),
   password: z.string().min(8, "Password must be at least 8 characters.").max(128),
@@ -72,7 +62,7 @@ export const hitlDecisionSchema = z.object({
 });
 
 export const adminSettingsUpdateSchema = z.object({
-  cvProvider: z.enum(["none", "custom-http", "roboflow", "gemini-multimodal"]).optional(),
+  cvProvider: z.enum(["none", "custom-http", "gemini-multimodal"]).optional(),
   cvEndpoint: z.string().trim().max(500).optional(),
   cvApiKey: z.string().trim().max(500).optional(),
   multimodalApiKey: z.string().trim().max(500).optional(),

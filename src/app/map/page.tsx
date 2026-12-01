@@ -65,6 +65,8 @@ function MapContent() {
   }, [jobId]);
 
   useEffect(() => {
+    // State updates happen after the asynchronous map-layer request completes.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     void refreshMapData();
     const timer = window.setInterval(() => void refreshMapData(), 30_000);
     return () => window.clearInterval(timer);

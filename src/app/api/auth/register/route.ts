@@ -14,7 +14,7 @@ import { registerSchema } from "@/lib/validation/schemas";
 
 export async function POST(req: NextRequest) {
   try {
-    enforceRateLimit(req, "auth-register", 6, 60_000);
+    await enforceRateLimit(req, "auth-register", 6, 60_000);
     verifyCsrf(req);
 
     const body = await req.json();

@@ -21,7 +21,7 @@ export async function GET() {
 
 export async function POST(req: NextRequest) {
   try {
-    enforceRateLimit(req, "satellite-search", 20, 60_000);
+    await enforceRateLimit(req, "satellite-search", 20, 60_000);
     const body = await req.json();
     const parsed = searchSchema.parse(body);
 

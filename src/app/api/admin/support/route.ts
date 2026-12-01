@@ -52,7 +52,7 @@ export async function PATCH(req: NextRequest) {
   try {
     const admin = await requireRole(req, ["admin"]);
     verifyCsrf(req, admin);
-    enforceRateLimit(req, "admin-support-update", 30, 60_000);
+    await enforceRateLimit(req, "admin-support-update", 30, 60_000);
 
     const parsed = adminTicketUpdateSchema.parse(await req.json());
     const db = await getAppDb();

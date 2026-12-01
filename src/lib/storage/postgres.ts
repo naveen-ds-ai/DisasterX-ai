@@ -27,15 +27,6 @@ export function getPostgresPool(): Pool {
   return pool;
 }
 
-export async function checkPostgresHealth(): Promise<boolean> {
-  try {
-    await getPostgresPool().query("SELECT 1");
-    return true;
-  } catch {
-    return false;
-  }
-}
-
 export async function withPostgresTransaction<T>(
   callback: (client: PoolClient) => Promise<T>
 ): Promise<T> {

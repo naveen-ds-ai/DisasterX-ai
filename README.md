@@ -26,11 +26,15 @@ DisasterX AI is a full-stack geospatial, computer-vision, and multi-agent AI com
 - To use PostgreSQL, configure `DATABASE_URL` (and `DATABASE_SSL=true` when required by the provider), then run `npm run db:migrate`. To copy existing SQLite records first, set the same `DATABASE_URL` and run `npm run db:import-sqlite`.
 - When `REDIS_URL` is configured, the API enqueues analysis jobs. Run `npm run worker:analysis` as a separate process to consume them.
 - The web process and worker must share the same persistent `DISASTERX_UPLOAD_DIR` because queued jobs store local upload paths in PostgreSQL. A shared/object-storage upload backend is not implemented yet; do not run the worker on an isolated filesystem.
+- Production requires a stable `DISASTERX_SESSION_SECRET` with at least 32 bytes and `REDIS_URL` for shared rate limits. Configure `DISASTERX_TRUST_PROXY=true` only when your trusted edge proxy overwrites `X-Real-IP`; otherwise all requests share a conservative rate-limit identity.
+- Secrets are stored in server environment variables or encrypted in the application database; Google Cloud Secret Manager integration is not implemented.
 
 ## Verification Commands
 ```bash
 npm run typecheck
 npm run lint
 npm test
+npm run test:coverage
+npm audit
 npm run build
 ```

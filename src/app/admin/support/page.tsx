@@ -59,6 +59,8 @@ export default function AdminSupportPage() {
   }, [user, query, statusFilter, selected]);
 
   useEffect(() => {
+    // State updates happen after the asynchronous ticket request completes.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     void loadTickets();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user, statusFilter]);

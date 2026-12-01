@@ -5,7 +5,7 @@ import { AppError, safeErrorResponse } from "@/lib/security/errors";
 
 export async function GET(req: NextRequest) {
   try {
-    enforceRateLimit(req, "support-status", 20, 60_000);
+    await enforceRateLimit(req, "support-status", 20, 60_000);
     const ref = req.nextUrl.searchParams.get("ref")?.trim().toUpperCase();
     const email = req.nextUrl.searchParams.get("email")?.trim().toLowerCase();
 

@@ -43,7 +43,7 @@ export async function PUT(req: NextRequest) {
   try {
     const admin = await requireRole(req, ["admin"]);
     verifyCsrf(req, admin);
-    enforceRateLimit(req, "admin-settings-update", 20, 60_000);
+    await enforceRateLimit(req, "admin-settings-update", 20, 60_000);
 
     const parsed = adminSettingsUpdateSchema.parse(await req.json());
     const updatedKeys: string[] = [];

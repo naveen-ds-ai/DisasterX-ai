@@ -5,16 +5,10 @@ import { promisify } from "node:util";
 
 const execFileAsync = promisify(execFile);
 
-const WINGET_FFMPEG_DEFAULT =
-  "C:\\Users\\Naveen\\AppData\\Local\\Microsoft\\WinGet\\Packages\\Gyan.FFmpeg.Shared_Microsoft.Winget.Source_8wekyb3d8bbwe\\ffmpeg-9.0.2-full_build-shared\\bin\\ffmpeg.exe";
-
 export function resolveFfmpegPath(): string | null {
   const configured = process.env.FFMPEG_PATH;
   if (configured && fs.existsSync(configured)) {
     return configured;
-  }
-  if (process.platform === "win32" && fs.existsSync(WINGET_FFMPEG_DEFAULT)) {
-    return WINGET_FFMPEG_DEFAULT;
   }
   return "ffmpeg";
 }

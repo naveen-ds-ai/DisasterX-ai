@@ -64,10 +64,3 @@ export function getAnalysisQueue(): Queue<AnalysisQueuePayload> {
   }
   return queue;
 }
-
-export async function closeAnalysisQueue(): Promise<void> {
-  if (!queue) return;
-  const currentQueue = queue;
-  queue = null;
-  await currentQueue.close();
-}

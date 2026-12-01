@@ -1,5 +1,4 @@
 import crypto from "node:crypto";
-import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
 import { getAppDb } from "@/lib/storage/app-db";
 import { AppError } from "@/lib/security/errors";
@@ -70,7 +69,6 @@ export async function createSessionForUser(
     userAgent ? userAgent.slice(0, 200) : null
   );
   return { rawToken, csrfToken, expiresAt };
-  return { rawToken, csrfToken, expiresAt };
 }
 
 export function attachSessionCookies(
@@ -139,12 +137,6 @@ export async function getSessionByRawToken(rawToken: string | undefined | null):
     role: row.role,
     csrfToken: row.csrf_token,
   };
-}
-
-export async function getCurrentUserFromCookies(): Promise<SessionUser | null> {
-  const store = await cookies();
-  const rawToken = store.get(SESSION_COOKIE_NAME)?.value;
-  return getSessionByRawToken(rawToken);
 }
 
 export async function getUserFromRequest(req: NextRequest): Promise<SessionUser | null> {

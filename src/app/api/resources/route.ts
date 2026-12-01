@@ -35,7 +35,7 @@ export async function POST(req: NextRequest) {
   try {
     const user = await requireRole(req, ["admin", "analyst"]);
     verifyCsrf(req, user);
-    enforceRateLimit(req, "resources-write", 20, 60_000);
+    await enforceRateLimit(req, "resources-write", 20, 60_000);
 
     const parsed = createResourceSchema.parse(await req.json());
     const id = crypto.randomUUID();

@@ -15,7 +15,7 @@ interface SecretStatus {
 
 interface AdminSettingsPayload {
   settings: {
-    secretStorage: { backend: string; gcpProjectId: string | null };
+    secretStorage: { backend: string };
     ai: {
       cvProvider: string;
       cvEndpoint: string;
@@ -113,6 +113,8 @@ export default function AdminSettingsPage() {
   }, [user]);
 
   useEffect(() => {
+    // State updates happen after the asynchronous settings and audit requests complete.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     void loadSettings();
   }, [loadSettings]);
 
@@ -187,8 +189,8 @@ export default function AdminSettingsPage() {
         <div>
           <h1 className="text-2xl font-bold text-white">Administrator Settings &amp; Secrets Status</h1>
           <p className="text-xs text-slate-400">
-            Write-only secret inputs encrypted on the backend or managed via environment / GCP
-            Secret Manager. Raw secrets are never transmitted to the browser.
+            Write-only secret inputs are encrypted in the application database or supplied through
+            server environment variables. Raw secrets are never transmitted to the browser.
           </p>
         </div>
         <div className="flex items-center gap-2">

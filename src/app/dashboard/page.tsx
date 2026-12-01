@@ -80,7 +80,7 @@ export default function DashboardPage() {
           <div>
             <strong>Data Integrity Notice:</strong>{" "}
             {data?.samplePreviewNote ||
-              "Numbers shown come exclusively from completed pipeline records in SQLite (currently running in DEMO MODE if no external CV key is configured)."}
+              "Numbers shown come from completed saved analysis records. DEMO MODE is clearly labeled when a real inference provider is not configured."}
           </div>
         </div>
       )}

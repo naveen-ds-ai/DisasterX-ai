@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 import { resetDbForTests, getDb } from "@/lib/db";
 import {
@@ -12,8 +12,18 @@ import {
   verifyPassword,
 } from "@/lib/security/auth";
 import { verifyCsrf } from "@/lib/security/csrf";
-import { checkRateLimit, resetRateLimitsForTests } from "@/lib/security/rate-limit";
-import { decryptSecret, encryptSecret, maskSecretPresence } from "@/lib/security/secrets";
+import {
+  checkRateLimit,
+  enforceRateLimit,
+  getClientIp,
+  resetRateLimitsForTests,
+} from "@/lib/security/rate-limit";
+import {
+  decryptSecret,
+  encryptSecret,
+  getMasterKeyBytes,
+  maskSecretPresence,
+} from "@/lib/security/secrets";
 import { detectMimeByMagicBytes, sanitizeFilename, validateAndSaveUpload } from "@/lib/security/upload";
 import { createSupportChallenge, verifySupportChallenge } from "@/lib/security/captcha";
 
@@ -77,6 +87,14 @@ describe("Security Layer", () => {
     expect(() => verifyCsrf(validReq, user)).not.toThrow();
   });
 
+  it("rejects state-changing requests without origin verification headers", () => {
+    const req = new NextRequest("http://localhost:3000/api/analyze", {
+      method: "POST",
+    });
+
+    expect(() => verifyCsrf(req)).toThrow(/Origin verification headers are required/);
+  });
+
   it("blocks disguised uploads via magic-byte inspection and sanitizes filenames", () => {
     expect(sanitizeFilename("../../evil\\..\\payload.jpg")).toBe("payload.jpg");
 
@@ -127,5 +145,69 @@ describe("Security Layer", () => {
     expect(checkRateLimit("ip:1", 2, 60_000).allowed).toBe(true);
     expect(checkRateLimit("ip:1", 2, 60_000).allowed).toBe(true);
     expect(checkRateLimit("ip:1", 2, 60_000).allowed).toBe(false);
+  });
+
+  it("bounds the local rate-limit store", () => {
+    for (let i = 0; i <= 5000; i += 1) {
+      checkRateLimit(`ip:${i}`, 1, 60_000);
+    }
+
+    expect(checkRateLimit("ip:0", 1, 60_000).allowed).toBe(true);
+  });
+
+  it("uses only validated proxy IPs when trusted proxy mode is enabled", () => {
+    const req = new NextRequest("http://localhost:3000/api/analyze", {
+      headers: {
+        "x-real-ip": "203.0.113.8",
+        "x-forwarded-for": "198.51.100.10",
+      },
+    });
+    const previousTrustProxy = process.env.DISASTERX_TRUST_PROXY;
+    process.env.DISASTERX_TRUST_PROXY = "true";
+    try {
+      expect(getClientIp(req)).toBe("203.0.113.8");
+      const invalidProxyReq = new NextRequest("http://localhost:3000/api/analyze", {
+        headers: { "x-real-ip": "not-an-ip" },
+      });
+      expect(getClientIp(invalidProxyReq)).toBe("untrusted");
+      process.env.DISASTERX_TRUST_PROXY = "false";
+      expect(getClientIp(req)).toBe("untrusted");
+    } finally {
+      if (previousTrustProxy === undefined) delete process.env.DISASTERX_TRUST_PROXY;
+      else process.env.DISASTERX_TRUST_PROXY = previousTrustProxy;
+    }
+  });
+
+  it("requires a configured session secret in production", () => {
+    const previousSessionSecret = process.env.DISASTERX_SESSION_SECRET;
+    vi.stubEnv("NODE_ENV", "production");
+    delete process.env.DISASTERX_SESSION_SECRET;
+
+    try {
+      expect(() => getMasterKeyBytes()).toThrow(/must be configured/);
+      process.env.DISASTERX_SESSION_SECRET = "too-short";
+      expect(() => getMasterKeyBytes()).toThrow(/must be configured/);
+    } finally {
+      vi.unstubAllEnvs();
+      if (previousSessionSecret === undefined) delete process.env.DISASTERX_SESSION_SECRET;
+      else process.env.DISASTERX_SESSION_SECRET = previousSessionSecret;
+    }
+  });
+
+  it("requires Redis for production rate limiting", async () => {
+    const previousRedisUrl = process.env.REDIS_URL;
+    vi.stubEnv("NODE_ENV", "production");
+    delete process.env.REDIS_URL;
+    const req = new NextRequest("http://localhost:3000/api/analyze");
+
+    try {
+      await expect(enforceRateLimit(req, "test", 1, 60_000)).rejects.toThrow(
+        /Distributed rate limiting must be configured/
+      );
+    } finally {
+      vi.unstubAllEnvs();
+      if (previousRedisUrl === undefined) delete process.env.REDIS_URL;
+      else process.env.REDIS_URL = previousRedisUrl;
+    }
   });
 });

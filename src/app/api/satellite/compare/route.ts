@@ -12,7 +12,7 @@ export async function POST(req: NextRequest) {
   try {
     const user = await requireAuth(req);
     verifyCsrf(req, user);
-    enforceRateLimit(req, "satellite-compare", 15, 60_000);
+    await enforceRateLimit(req, "satellite-compare", 15, 60_000);
 
     const formData = await req.formData();
     const beforeFile = formData.get("before");

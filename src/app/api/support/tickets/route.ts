@@ -27,7 +27,7 @@ export async function GET() {
 
 export async function POST(req: NextRequest) {
   try {
-    enforceRateLimit(req, "support-submit", 5, 60_000);
+    await enforceRateLimit(req, "support-submit", 5, 60_000);
     verifyCsrf(req);
 
     const formData = await req.formData();
