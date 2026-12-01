@@ -1,0 +1,79 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+  --bg-cosmos: #030712;
+  --bg-panel: rgba(11, 22, 51, 0.72);
+  --border-glow: rgba(34, 211, 238, 0.22);
+  --accent-cyan: #22d3ee;
+  --accent-electric: #3b82f6;
+}
+
+html,
+body {
+  background-color: #030712;
+  background-image:
+    radial-gradient(ellipse at 75% 4%, rgba(30, 64, 175, 0.22), transparent 40%),
+    linear-gradient(rgba(3, 7, 18, 0.9), rgba(3, 7, 18, 0.96)),
+    url("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/4/7/11");
+  background-attachment: fixed;
+  background-position: center;
+  background-size: cover;
+  color: #e2e8f0;
+  min-height: 100%;
+  scroll-behavior: smooth;
+}
+
+@layer utilities {
+  .cosmic-glass {
+    background: linear-gradient(145deg, rgba(11, 22, 51, 0.84), rgba(6, 13, 31, 0.94));
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(56, 189, 248, 0.24);
+    box-shadow: 0 8px 32px rgba(2, 6, 23, 0.58), inset 0 1px 0 rgba(125, 211, 252, 0.08);
+  }
+
+  .cosmic-grid-bg {
+    background-image: linear-gradient(rgba(34, 211, 238, 0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(34, 211, 238, 0.035) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+
+  .satellite-hero {
+    background-image:
+      linear-gradient(90deg, rgba(3, 7, 18, 0.96) 0%, rgba(3, 7, 18, 0.86) 52%, rgba(3, 7, 18, 0.36) 100%),
+      url("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/4/7/11");
+    background-position: center;
+    background-size: cover;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Leaflet space-command styling */
+.leaflet-container {
+  background: #040916 !important;
+  font-family: inherit !important;
+}
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  background: #0b1633 !important;
+  color: #e2e8f0 !important;
+  border: 1px solid rgba(34, 211, 238, 0.35);
+}
+
+.leaflet-control-attribution {
+  color: #cbd5e1 !important;
+  background: rgba(3, 7, 18, 0.82) !important;
+}
